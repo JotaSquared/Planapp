@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.dump
+*.backup
+secrets/
+*service-account*.json
+node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+backend/static
+frontend/dist/

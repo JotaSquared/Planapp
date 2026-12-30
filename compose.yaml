@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: planapp
+      POSTGRES_DB: planapp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Configura .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planapp -d planapp"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  api:
+    build: .
+    environment:
+      APP_ENV: local
+      LOCAL_DEMO: "1"
+      DATABASE_URL: postgresql+psycopg://planapp:${DB_PASSWORD}@db/planapp
+      SECRET_KEY: ${SECRET_KEY:?Configura .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+volumes:
+  pgdata:
